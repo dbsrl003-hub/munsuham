@@ -1,5 +1,5 @@
 import React, { useState, useMemo } from 'react';
-import { DocumentForm, User, Category, FileType } from '../types';
+import { DocumentForm, User, Category, FileType, IMAGE_FILE_TYPES } from '../types';
 import { CATEGORIES } from '../mockData';
 import { FormCard } from './FormCard';
 import { 
@@ -46,7 +46,7 @@ export const FormVault: React.FC<FormVaultProps> = ({
   const [selectedCategory, setSelectedCategory] = useState<Category>(() => {
     return (localStorage.getItem('welfare_filter_category') as Category) || '전체';
   });
-  const [selectedFormat, setSelectedFormat] = useState<'ALL' | 'HWP' | 'XLS' | 'PDF'>(() => {
+  const [selectedFormat, setSelectedFormat] = useState<'ALL' | 'HWP' | 'XLS' | 'PDF' | 'IMG'>(() => {
     return (localStorage.getItem('welfare_filter_format') as any) || 'ALL';
   });
   const [searchQuery, setSearchQuery] = useState('');
@@ -63,7 +63,7 @@ export const FormVault: React.FC<FormVaultProps> = ({
     setSelectedCategory(cat);
     localStorage.setItem('welfare_filter_category', cat);
   };
-  const handleFormatChange = (fmt: 'ALL' | 'HWP' | 'XLS' | 'PDF') => {
+  const handleFormatChange = (fmt: 'ALL' | 'HWP' | 'XLS' | 'PDF' | 'IMG') => {
     setSelectedFormat(fmt);
     localStorage.setItem('welfare_filter_format', fmt);
   };
@@ -100,6 +100,8 @@ export const FormVault: React.FC<FormVaultProps> = ({
         if (doc.fileType !== 'xlsx' && doc.fileType !== 'xls') return false;
       } else if (selectedFormat === 'PDF') {
         if (doc.fileType !== 'pdf') return false;
+      } else if (selectedFormat === 'IMG') {
+        if (!IMAGE_FILE_TYPES.includes(doc.fileType)) return false;
       }
 
       // 4. 즐겨찾기 필터
@@ -214,6 +216,14 @@ export const FormVault: React.FC<FormVaultProps> = ({
                 }`}
               >
                 PDF
+              </button>
+              <button
+                onClick={() => handleFormatChange('IMG')}
+                className={`px-3 py-1.5 rounded-pill transition-all ${
+                  selectedFormat === 'IMG' ? 'bg-white text-forest-ink shadow-sm' : 'text-slate hover:text-charcoal'
+                }`}
+              >
+                사진
               </button>
             </div>
 
