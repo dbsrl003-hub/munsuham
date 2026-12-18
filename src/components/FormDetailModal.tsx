@@ -1,5 +1,7 @@
-import React from 'react';
-import { DocumentForm, User } from '../types';
+import React, { useState, useEffect } from 'react';
+import { DocumentForm, User, IMAGE_FILE_TYPES } from '../types';
+import { getFileFromIndexedDB } from '../utils/indexedDb';
+import { getFileBlobFromSupabase } from '../utils/supabaseClient';
 import { 
   X, 
   Download, 
@@ -12,7 +14,8 @@ import {
   CheckCircle2, 
   ShieldCheck, 
   Layers,
-  Edit3
+  Edit3,
+  Image as ImageIcon
 } from 'lucide-react';
 
 interface FormDetailModalProps {
@@ -34,6 +37,42 @@ export const FormDetailModal: React.FC<FormDetailModalProps> = ({
   onDownload,
   onEdit
 }) => {
+  const [imagePreviewUrl, setImagePreviewUrl] = useState<string | null>(null);
+
+  useEffect(() => {
+    let active = true;
+    let objectUrl: string | null = null;
+
+    async function loadPreview() {
+      if (!doc || !IMAGE_FILE_TYPES.includes(doc.fileType)) {
+        setImagePreviewUrl(null);
+        return;
+      }
+
+      let blob: Blob | null = null;
+      if (doc.sampleContentUrl && doc.sampleContentUrl.startsWith('documents/')) {
+        blob = await getFileBlobFromSupabase(doc.sampleContentUrl);
+      }
+      if (!blob) {
+        blob = await getFileFromIndexedDB(doc.id);
+      }
+      if (!blob && doc.fileData) {
+        blob = doc.fileData instanceof Blob ? doc.fileData : new Blob([doc.fileData]);
+      }
+
+      if (active && blob) {
+        objectUrl = URL.createObjectURL(blob);
+        setImagePreviewUrl(objectUrl);
+      }
+    }
+
+    loadPreview();
+    return () => {
+      active = false;
+      if (objectUrl) URL.revokeObjectURL(objectUrl);
+    };
+  }, [doc]);
+
   if (!doc) return null;
 
   const canModify = currentUser.role === 'ADMIN' || currentUser.id === doc.authorId;
@@ -52,6 +91,16 @@ export const FormDetailModal: React.FC<FormDetailModalProps> = ({
           icon: <FileText className="w-8 h-8 text-rose-600" />,
           bg: 'bg-rose-50 text-rose-800 border-rose-200',
           label: 'PDF'
+        };
+      case 'jpg':
+      case 'jpeg':
+      case 'png':
+      case 'gif':
+      case 'webp':
+        return {
+          icon: <ImageIcon className="w-8 h-8 text-purple-600" />,
+          bg: 'bg-purple-50 text-purple-800 border-purple-200',
+          label: doc.fileType.toUpperCase()
         };
       default:
         return {
@@ -97,6 +146,17 @@ export const FormDetailModal: React.FC<FormDetailModalProps> = ({
             </h2>
           </div>
         </div>
+
+        {/* Image Preview Section (if image file) */}
+        {imagePreviewUrl && (
+          <div className="mb-6 rounded-card border border-fog bg-fog/20 p-3 flex justify-center">
+            <img
+              src={imagePreviewUrl}
+              alt={doc.title}
+              className="max-h-72 rounded-md object-contain shadow-sm"
+            />
+          </div>
+        )}
 
         {/* Description Section */}
         <div className="bg-fog/30 rounded-card p-4 border border-fog mb-6">
