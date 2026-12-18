@@ -11,7 +11,8 @@ import {
   Trash2,
   Edit3,
   Tag,
-  Eye
+  Eye,
+  Image as ImageIcon
 } from 'lucide-react';
 
 interface FormCardProps {
@@ -55,6 +56,16 @@ export const FormCard: React.FC<FormCardProps> = ({
           icon: <FileText className="w-5 h-5 text-rose-600" />,
           bg: 'bg-rose-50 text-rose-800 border-rose-200',
           label: 'PDF'
+        };
+      case 'jpg':
+      case 'jpeg':
+      case 'png':
+      case 'gif':
+      case 'webp':
+        return {
+          icon: <ImageIcon className="w-5 h-5 text-purple-600" />,
+          bg: 'bg-purple-50 text-purple-800 border-purple-200',
+          label: doc.fileType.toUpperCase()
         };
       case 'hwp':
       case 'hwpx':
