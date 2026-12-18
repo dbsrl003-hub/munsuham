@@ -21,7 +21,9 @@ export type Category =
   | '후원/홍보' 
   | '기타';
 
-export type FileType = 'hwp' | 'hwpx' | 'xlsx' | 'xls' | 'pdf';
+export type FileType = 'hwp' | 'hwpx' | 'xlsx' | 'xls' | 'pdf' | 'jpg' | 'jpeg' | 'png' | 'gif' | 'webp';
+
+export const IMAGE_FILE_TYPES: FileType[] = ['jpg', 'jpeg', 'png', 'gif', 'webp'];
 
 export interface DocumentForm {
   id: string;
