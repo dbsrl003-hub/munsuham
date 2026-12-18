@@ -1,5 +1,5 @@
 import React, { useState, useEffect } from 'react';
-import { DocumentForm, User, Category, FileType } from '../types';
+import { DocumentForm, User, Category, FileType, IMAGE_FILE_TYPES } from '../types';
 import { CATEGORIES } from '../mockData';
 import { 
   X, 
@@ -37,6 +37,17 @@ export const UploadModal: React.FC<UploadModalProps> = ({
   const [isPublic, setIsPublic] = useState(defaultIsPublic);
   const [tagsInput, setTagsInput] = useState('');
   const [attachedFile, setAttachedFile] = useState<File | null>(null);
+  const [previewUrl, setPreviewUrl] = useState<string | null>(null);
+
+  useEffect(() => {
+    if (attachedFile && attachedFile.type.startsWith('image/')) {
+      const url = URL.createObjectURL(attachedFile);
+      setPreviewUrl(url);
+      return () => URL.revokeObjectURL(url);
+    } else {
+      setPreviewUrl(null);
+    }
+  }, [attachedFile]);
 
   useEffect(() => {
     if (editDocument) {
@@ -66,8 +77,10 @@ export const UploadModal: React.FC<UploadModalProps> = ({
       setAttachedFile(file);
       // 파일명에서 확장자 추출 및 자동 반영
       const ext = file.name.split('.').pop()?.toLowerCase();
-      if (ext && ['hwp', 'hwpx', 'xlsx', 'xls', 'pdf'].includes(ext)) {
+      if (ext && ['hwp', 'hwpx', 'xlsx', 'xls', 'pdf', ...IMAGE_FILE_TYPES].includes(ext)) {
         setFileType(ext as FileType);
+      } else if (file.type.startsWith('image/')) {
+        setFileType('jpg');
       }
       // 제목이 비어있으면 파일명 기본 입력
       if (!title) {
@@ -139,7 +152,7 @@ export const UploadModal: React.FC<UploadModalProps> = ({
             <label className="border-2 border-dashed border-pebble/40 hover:border-forest-ink rounded-card p-4 flex items-center justify-center gap-3 cursor-pointer bg-fog/20 hover:bg-linen-light transition-all">
               <input
                 type="file"
-                accept=".hwp,.hwpx,.xlsx,.xls,.pdf"
+                accept=".hwp,.hwpx,.xlsx,.xls,.pdf,.jpg,.jpeg,.png,.gif,.webp,image/*"
                 onChange={handleFileChange}
                 className="hidden"
               />
@@ -152,11 +165,24 @@ export const UploadModal: React.FC<UploadModalProps> = ({
                 ) : (
                   <>
                     <span className="font-bold text-forest-ink">파일 찾아보기</span>
-                    <span className="text-slate"> 또는 여기에 드래그 (.hwp, .hwpx, .xlsx, .pdf)</span>
+                    <span className="text-slate"> 또는 여기에 드래그 (.hwp, .xlsx, .pdf, .jpg, .png 등 사진)</span>
                   </>
                 )}
               </div>
             </label>
+            {previewUrl && (
+              <div className="mt-2 p-2 rounded-card border border-fog bg-fog/20 flex items-center gap-3">
+                <img
+                  src={previewUrl}
+                  alt="미리보기"
+                  className="w-16 h-16 object-cover rounded-md border border-pebble/30"
+                />
+                <div className="text-[11px] text-slate">
+                  <div className="font-bold text-forest-ink">사진 미리보기</div>
+                  <div>등록 시 이미지 파일로 안전하게 보관됩니다.</div>
+                </div>
+              </div>
+            )}
           </div>
 
           {/* Title */}
@@ -205,6 +231,11 @@ export const UploadModal: React.FC<UploadModalProps> = ({
                 <option value="xlsx">엑셀 (XLSX)</option>
                 <option value="xls">엑셀 97-2003 (XLS)</option>
                 <option value="pdf">PDF 문서</option>
+                <option value="jpg">사진/이미지 (JPG)</option>
+                <option value="jpeg">사진/이미지 (JPEG)</option>
+                <option value="png">사진/이미지 (PNG)</option>
+                <option value="gif">이미지 (GIF)</option>
+                <option value="webp">이미지 (WEBP)</option>
               </select>
             </div>
           </div>
