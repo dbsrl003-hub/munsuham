@@ -17,6 +17,12 @@ ALTER TABLE public.documents
 ADD CONSTRAINT documents_category_check 
 CHECK (category IN ('이용자', '활동지원사', '회계서류', '행정서류', '후원/홍보', '기타'));
 
+-- 4. 사진/이미지 파일 형식(file_type) 추가를 위한 제약조건 업데이트
+ALTER TABLE public.documents DROP CONSTRAINT IF EXISTS documents_file_type_check;
+ALTER TABLE public.documents 
+ADD CONSTRAINT documents_file_type_check 
+CHECK (file_type IN ('hwp', 'hwpx', 'xlsx', 'xls', 'pdf', 'jpg', 'jpeg', 'png', 'gif', 'webp'));
+
 -- ==============================================================================
 -- 전체 통합 테이블 및 스토리지 스키마 (신규 구축 시 참고용)
 -- ==============================================================================
@@ -40,7 +46,7 @@ CREATE TABLE IF NOT EXISTS public.documents (
   title TEXT NOT NULL,
   description TEXT,
   category TEXT NOT NULL CHECK (category IN ('이용자', '활동지원사', '회계서류', '행정서류', '후원/홍보', '기타')),
-  file_type TEXT NOT NULL CHECK (file_type IN ('hwp', 'hwpx', 'xlsx', 'xls', 'pdf')),
+  file_type TEXT NOT NULL CHECK (file_type IN ('hwp', 'hwpx', 'xlsx', 'xls', 'pdf', 'jpg', 'jpeg', 'png', 'gif', 'webp')),
   file_name TEXT NOT NULL,
   file_size TEXT NOT NULL,
   storage_path TEXT, -- Supabase Storage 내 파일 경로
